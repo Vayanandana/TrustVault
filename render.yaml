@@ -1,0 +1,33 @@
+databases:
+  - name: trustvault-db
+    plan: free
+    databaseName: trustvault
+    user: trustvault
+
+services:
+  - type: web
+    name: trustvault
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn trustvault.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4"
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: AUDIT_HMAC_SECRET
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "True"
+      - key: TRUSTVAULT_MAX_UPLOAD_BYTES
+        value: "10485760"
+      - key: TRUSTVAULT_LOGIN_RATE_LIMIT
+        value: "5"
+      - key: TRUSTVAULT_LOGIN_RATE_WINDOW
+        value: "300"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: trustvault-db
+          property: connectionString
+
